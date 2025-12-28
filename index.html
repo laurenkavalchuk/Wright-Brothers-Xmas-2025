@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🎁 A Christmas Surprise</title>
+  <style>
+    :root{
+      --bg1:#071225;
+      --bg2:#122b52;
+      --card: rgba(15, 23, 42, 0.82);
+      --text:#e5e7eb;
+      --muted: rgba(229,231,235,.78);
+      --border: rgba(255,255,255,0.10);
+      --accent:#fbbf24;
+      --accent2:#60a5fa;
+      --btn:#f59e0b;
+      --btnText:#111827;
+      --good:#34d399;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, #24427b 0%, transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, #146e74 0%, transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      overflow-x:hidden;
+    }
+    .wrap{width:min(980px, 100%); position:relative;}
+    .card{
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 22px 70px rgba(0,0,0,0.40);
+      position:relative;
+      overflow:hidden;
+    }
+    .snow{
+      position:absolute; inset:-80px;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,.7) 50%, transparent 51%),
+        radial-gradient(2px 2px at 80px 120px, rgba(255,255,255,.6) 50%, transparent 51%),
+        radial-gradient(1px 1px at 140px 70px, rgba(255,255,255,.5) 50%, transparent 51%),
+        radial-gradient(2px 2px at 220px 160px, rgba(255,255,255,.6) 50%, transparent 51%),
+        radial-gradient(1px 1px at 320px 40px, rgba(255,255,255,.5) 50%, transparent 51%);
+      background-size: 360px 220px;
+      animation: drift 18s linear infinite;
+      opacity:.45;
+      pointer-events:none;
+    }
+    @keyframes drift{ from{ transform: translateY(0);} to{ transform: translateY(160px);} }
+
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 12px; border-radius:999px;
+      background: rgba(96,165,250,.14);
+      border:1px solid rgba(96,165,250,.25);
+      color: rgba(229,231,235,.92);
+      font-size: 13px;
+      margin-bottom:14px;
+      position:relative;
+      z-index:2;
+    }
+    h1{margin:0 0 6px; font-size: clamp(26px, 3.6vw, 42px); letter-spacing:.2px; position:relative; z-index:2;}
+    .sub{margin:0 0 18px; color: var(--muted); font-size: 16px; line-height:1.45; position:relative; z-index:2;}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+      align-items:stretch;
+      position:relative;
+      z-index:2;
+    }
+    @media (max-width: 860px){ .grid{grid-template-columns:1fr;} }
+
+    .panel{
+      border-radius:18px;
+      border:1px solid var(--border);
+      background: rgba(2,6,23,0.35);
+      padding:18px;
+    }
+
+    .kids{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-top:12px;
+    }
+    @media (max-width: 640px){ .kids{grid-template-columns:1fr;} }
+
+    button{
+      width:100%;
+      border:0;
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor:pointer;
+      transition: transform .08s ease, filter .2s ease, opacity .2s ease;
+    }
+    button:active{transform: translateY(1px) scale(0.99);}
+    button:hover{filter:brightness(1.05);}
+    .primary{
+      background: linear-gradient(135deg, var(--btn), #fcd34d);
+      color: var(--btnText);
+      box-shadow: 0 10px 26px rgba(245,158,11,.24);
+    }
+    .done{
+      background: rgba(52,211,153,.14);
+      color: rgba(255,255,255,.92);
+      border: 1px solid rgba(52,211,153,.28);
+      cursor: default;
+      box-shadow:none;
+      opacity:.92;
+    }
+
+    .hint{
+      margin:0;
+      color: rgba(229,231,235,.80);
+      line-height:1.5;
+    }
+    .hint strong{color: rgba(255,255,255,.95)}
+    .mini{
+      margin-top:10px;
+      font-size:13px;
+      color: rgba(229,231,235,.70);
+      line-height:1.5;
+    }
+
+    /* Modal */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:9998;
+    }
+    .modal{
+      width:min(760px, 100%);
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 26px 80px rgba(0,0,0,0.55);
+      overflow:hidden;
+    }
+    .modalTop{
+      padding:18px 18px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .modalTitle{
+      margin:0;
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height:1.2;
+    }
+    .close{
+      border:1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.92);
+      border-radius: 12px;
+      padding:10px 12px;
+      font-weight:800;
+      cursor:pointer;
+    }
+    .modalBody{
+      padding: 0 18px 18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:center;
+    }
+    @media (max-width: 740px){ .modalBody{grid-template-columns:1fr;} }
+
+    .gifWrap{
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      padding:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .gifWrap img{
+      width:100%;
+      max-width: 360px;
+      height:auto;
+      border-radius:14px;
+    }
+    .revealBox{
+      border-radius:18px;
+      border:1px solid rgba(251,191,36,0.25);
+      background: rgba(251,191,36,0.10);
+      padding:14px;
+      animation: pop .38s ease-out;
+    }
+    @keyframes pop{from{transform:scale(.98);opacity:.2}to{transform:scale(1);opacity:1}}
+    .big{
+      font-size: clamp(26px, 4.6vw, 44px);
+      margin: 6px 0 8px;
+      letter-spacing: .3px;
+    }
+    .msg{margin:0; color: rgba(229,231,235,.92); line-height:1.55;}
+    .ps{margin:10px 0 0; color: rgba(229,231,235,.78); font-size: 13px; line-height:1.5;}
+
+    /* Confetti */
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:9999;
+    }
+    .confetti i{
+      position:absolute;
+      width:10px; height:14px;
+      opacity:.95;
+      top:-20px;
+      border-radius:3px;
+    }
+
+    .footer{
+      margin-top:14px;
+      color: rgba(229,231,235,.55);
+      font-size: 12px;
+      text-align:center;
+      position:relative;
+      z-index:2;
+    }
+    .footer a{color: rgba(229,231,235,.75)}
+    code{color: rgba(255,255,255,.92)}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-live="polite">
+      <div class="snow" aria-hidden="true"></div>
+
+      <div class="pill">🎄 From: <strong style="color:rgba(255,255,255,.95)">Lulu, Leah &amp; Michael</strong> · ⛷️ Tap your name for a surprise</div>
+      <h1>Hey Harrison, Jackson &amp; Cameron! 🎁</h1>
+      <p class="sub">
+        We’re far away, but we wanted to send you something fun you can use this winter.
+        Everyone gets their own reveal — pick your name!
+      </p>
+
+      <div class="grid">
+        <div class="panel">
+          <h2 style="margin:0 0 8px; font-size:18px;">Choose your button</h2>
+          <p class="hint" style="margin:0 0 6px;">
+            Hint: it involves <span style="color:var(--accent)">snow</span> and
+            <span style="color:var(--accent2)">practice runs</span> ❄️
+          </p>
+
+          <div class="kids">
+            <button class="primary" data-kid="Harrison" id="btn-harrison">Harrison — tap to reveal ✨</button>
+            <button class="primary" data-kid="Jackson" id="btn-jackson">Jackson — tap to reveal ✨</button>
+            <button class="primary" data-kid="Cameron" id="btn-cameron">Cameron — tap to reveal ✨</button>
+          </div>
+
+          <p class="mini">
+            (Pro tip: turn the sound up… just kidding, there’s no sound — but there *is* confetti.)
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2 style="margin:0 0 10px; font-size:18px;">What it is</h2>
+          <p class="hint" style="margin:0;">
+            Your gift is a <strong>Nashoba Valley</strong> gift card.
+          </p>
+          <p class="hint" style="margin:10px 0 0;">
+            Message we wanted you to hear:
+          </p>
+          <p class="hint" style="margin:8px 0 0; padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.05);">
+            “<strong>Hit the slopes for some practice runs before Park City!</strong>”
+          </p>
+
+          <p class="mini" style="margin-top:12px;">
+            After each reveal, the button turns green so you know you’ve done it.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer">
+        Ski animation from Wikimedia Commons (CC BY 3.0). :contentReference[oaicite:1]{index=1}
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modalTop">
+        <h3 class="modalTitle" id="modalTitle">Surprise!</h3>
+        <button class="close" id="closeBtn" aria-label="Close">Close ✕</button>
+      </div>
+      <div class="modalBody">
+        <div class="gifWrap">
+          <!-- Wikimedia Commons gif (CC BY 3.0) -->
+          <img
+            id="skiGif"
+            alt="Skiing animation"
+            src="https://upload.wikimedia.org/wikipedia/commons/8/87/Winter-1.gif"
+          />
+        </div>
+        <div class="revealBox">
+          <div style="font-weight:900; color: rgba(255,255,255,.95);">Your gift is…</div>
+          <div class="big">⛷️ Nashoba Valley Gift Card!</div>
+          <p class="msg" id="modalMsg">
+            Hit the slopes for some practice runs before Park City!
+          </p>
+          <p class="ps" id="modalFrom">Love, Lulu, Leah &amp; Michael ❤️</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti layer -->
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+    const overlay   = document.getElementById('overlay');
+    const closeBtn  = document.getElementById('closeBtn');
+    const confetti  = document.getElementById('confetti');
+    const modalTitle= document.getElementById('modalTitle');
+    const modalMsg  = document.getElementById('modalMsg');
+
+    const MESSAGE = "Hit the slopes for some practice runs before Park City!";
+    const FROM_LINE = "Love, Lulu, Leah & Michael ❤️";
+
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+
+    function launchConfetti(){
+      confetti.innerHTML = "";
+      const count = 140;
+      const colors = ["#fbbf24","#60a5fa","#34d399","#f472b6","#a78bfa","#f87171","#22c55e","#eab308"];
+
+      for(let i=0;i<count;i++){
+        const piece = document.createElement('i');
+        piece.style.left = rand(0, 100) + "vw";
+        piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+        piece.style.width = rand(6, 12) + "px";
+        piece.style.height = rand(8, 16) + "px";
+        piece.style.opacity = rand(0.75, 1);
+        confetti.appendChild(piece);
+
+        piece.animate(
+          [{ transform: `translateY(-20px) rotate(0deg)` },
+           { transform: `translateY(110vh) rotate(${rand(540, 980)}deg)` }],
+          { duration: rand(1700, 3200), delay: rand(0, 250), easing: "linear", fill: "forwards" }
+        );
+      }
+      setTimeout(()=> confetti.innerHTML = "", 4200);
+    }
+
+    function openReveal(kidName, buttonEl){
+      modalTitle.textContent = `${kidName} — your surprise 🎁`;
+      modalMsg.textContent = MESSAGE;
+
+      overlay.style.display = "flex";
+      overlay.setAttribute("aria-hidden","false");
+
+      launchConfetti();
+
+      // mark button as done
+      buttonEl.classList.remove("primary");
+      buttonEl.classList.add("done");
+      buttonEl.textContent = `${kidName} — revealed ✅`;
+      buttonEl.disabled = true;
+    }
+
+    function closeReveal(){
+      overlay.style.display = "none";
+      overlay.setAttribute("aria-hidden","true");
+    }
+
+    // hook up buttons
+    document.querySelectorAll("button[data-kid]").forEach(btn => {
+      btn.addEventListener("click", () => openReveal(btn.dataset.kid, btn));
+    });
+
+    closeBtn.addEventListener("click", closeReveal);
+
+    // click outside modal closes
+    overlay.addEventListener("click", (e) => {
+      if(e.target === overlay) closeReveal();
+    });
+
+    // escape closes
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape" && overlay.style.display === "flex") closeReveal();
+    });
+  </script>
+</body>
+</html>
